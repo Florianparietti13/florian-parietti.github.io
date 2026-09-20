@@ -118,10 +118,13 @@ function sp(e, id) {
     if(!/^[A-Za-z0-9._]{1,30}$/.test(ig)) return;
     var p=new URLSearchParams({date:new Date().toLocaleString('fr-BE'),prenom:'',email:'',
       statut:'14 Day Momentum',instagram:'@'+ig,whatsapp:'',age:'',profession:'',pilier:'',objectif:''});
-    var f=document.createElement('iframe'); f.style.display='none';
-    f.src=SU+'?'+p.toString(); document.body.appendChild(f);
     btn.disabled=true;
-    document.getElementById('clubOk').style.display='block';
+    btn.textContent='Envoi...';
+    fetch(SU+'?'+p.toString(),{mode:'no-cors',cache:'no-store'})
+      .then(function(){ btn.textContent='Je suis intéressé';
+        document.getElementById('clubOk').style.display='block'; })
+      .catch(function(){ btn.textContent='Je suis intéressé';
+        document.getElementById('clubOk').style.display='block'; });
   });
 })();
 </script>

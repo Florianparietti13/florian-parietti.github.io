@@ -212,31 +212,34 @@ document.getElementById('qzSubmit').addEventListener('click', function(){
   document.getElementById('qzFill').style.width = '100%';
 
   try {
-    const params = new URLSearchParams({
-      date: new Date().toLocaleString('fr-BE'),
-      prenom: '',
-      email: '',
-      statut: 'Quiz',
-      instagram: '@' + insta,
-      whatsapp: wa ? '+' + wa : '',
-      age: A.age,
-      profession: A.profession,
-      pilier: A.pilier,
-      objectif: A.objectif
-    });
-    const f = document.createElement('iframe');
-    f.style.display = 'none';
-    f.src = SU + '?' + params.toString();
-    document.body.appendChild(f);
-  } catch (e) {}
-
-  try {
     sessionStorage.setItem('fp_insta', '@' + insta);
     sessionStorage.setItem('fp_pilier', A.pilier);
   } catch (e) {}
-
   document.cookie = 'plan_ok=1;max-age=' + (365*86400) + ';path=/';
-  setTimeout(function(){ window.location.href = 'plan.html'; }, 450);
+
+  const params = new URLSearchParams({
+    date: new Date().toLocaleString('fr-BE'),
+    prenom: '',
+    email: '',
+    statut: 'Quiz',
+    instagram: '@' + insta,
+    whatsapp: wa ? '+' + wa : '',
+    age: A.age,
+    profession: A.profession,
+    pilier: A.pilier,
+    objectif: A.objectif
+  });
+
+  // on attend que la requete soit partie AVANT de changer de page
+  var done = false;
+  function go(){ if (done) return; done = true; window.location.href = 'plan.html'; }
+
+  fetch(SU + '?' + params.toString(), { mode: 'no-cors', cache: 'no-store' })
+    .then(go)
+    .catch(go);
+
+  // filet de securite : on part quand meme au bout de 4 s
+  setTimeout(go, 4000);
 });
 
 document.querySelectorAll('.qz-back').forEach(function(b){
